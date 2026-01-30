@@ -157,6 +157,8 @@
             flex: 1;
             overflow-y: auto;
             padding: 20px;
+            display: flex;
+            flex-direction: column;
         }
 
         .sidebar-content::-webkit-scrollbar {
@@ -202,7 +204,6 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-bottom: 24px;
         }
 
         .text-item {
@@ -283,6 +284,7 @@
 
         .editor-form {
             display: none;
+            margin-bottom: 24px;
         }
 
         .editor-form.active {
@@ -501,32 +503,8 @@
             color: #fff;
         }
 
-        .btn-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 24px;
-        }
-
-        .btn-apply {
-            padding: 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #fff;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all .3s ease;
-            box-shadow: 0 4px 20px rgba(102, 126, 234, .4);
-        }
-
-        .btn-apply:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(102, 126, 234, .6);
-        }
-
         .btn-delete {
+            width: 100%;
             padding: 16px;
             background: rgba(255, 59, 48, .15);
             color: #ff3b30;
@@ -624,6 +602,12 @@
             }
         }
 
+        .text-blocks-section {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, .08);
+        }
+
         @media (max-width:1024px) {
             .main-layout {
                 flex-direction: column;
@@ -676,41 +660,23 @@
             </div>
 
             <div class="sidebar-content">
+                <!-- INFO BOX -->
                 <div class="info-box" id="infoBox">
                     <div class="info-title">💡 How to Use</div>
                     <div class="info-text">
                         • Click any text to select<br>
                         • Drag selected text to move<br>
-                        • Edit from right panel (live)<br>
+                        • Edit properties (real-time)<br>
                         • Undo/Redo supported<br>
                         • Download when finished
                     </div>
                 </div>
 
-                <div id="textBlocksSection" style="display:none;">
-                    <div class="section-title">📝 Detected Text</div>
-                    <div class="text-list" id="textBlocksList"></div>
-                </div>
-
+                <!-- EDITOR FORM AT TOP -->
                 <div class="editor-form" id="editorForm">
                     <div class="form-group">
                         <div class="form-label">Text Content</div>
                         <textarea id="textInput" class="input-field" placeholder="Enter your text..."></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <div class="form-label">Font Family</div>
-                        <div class="font-grid">
-                            <div class="font-item active" data-font="Arial" style="font-family: Arial;">Arial</div>
-                            <div class="font-item" data-font="Helvetica" style="font-family: Helvetica;">Helvetica</div>
-                            <div class="font-item" data-font="Times New Roman" style="font-family:'Times New Roman';">
-                                Times</div>
-                            <div class="font-item" data-font="Courier New" style="font-family:'Courier New';">Courier
-                            </div>
-                            <div class="font-item" data-font="Georgia" style="font-family: Georgia;">Georgia</div>
-                            <div class="font-item" data-font="Verdana" style="font-family: Verdana;">Verdana</div>
-                            <div class="font-item" data-font="Inter" style="font-family: Inter;">Inter</div>
-                        </div>
                     </div>
 
                     <div class="form-group">
@@ -722,12 +688,23 @@
                     </div>
 
                     <div class="form-group">
+                        <div class="form-label">Font Family</div>
+                        <div class="font-grid">
+                            <div class="font-item active" data-font="Arial" style="font-family: Arial;">Arial</div>
+                            <div class="font-item" data-font="Helvetica" style="font-family: Helvetica;">Helvetica</div>
+                            <div class="font-item" data-font="Times New Roman" style="font-family:'Times New Roman';">Times</div>
+                            <div class="font-item" data-font="Courier New" style="font-family:'Courier New';">Courier</div>
+                            <div class="font-item" data-font="Georgia" style="font-family: Georgia;">Georgia</div>
+                            <div class="font-item" data-font="Verdana" style="font-family: Verdana;">Verdana</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
                         <div class="form-label">Text Style</div>
                         <div class="style-grid">
                             <div class="style-btn" id="boldBtn" data-style="bold" style="font-weight:700;">B</div>
                             <div class="style-btn" id="italicBtn" data-style="italic" style="font-style:italic;">I</div>
-                            <div class="style-btn" id="underlineBtn" data-style="underline"
-                                style="text-decoration:underline;">U</div>
+                            <div class="style-btn" id="underlineBtn" data-style="underline" style="text-decoration:underline;">U</div>
                         </div>
                     </div>
 
@@ -763,10 +740,15 @@
                         </div>
                     </div>
 
-                    <div class="btn-group">
-                        <button id="applyBtn" class="btn-apply">✓ Apply</button>
-                        <button id="deleteBtn" class="btn-delete">🗑 Delete</button>
+                    <div class="form-group">
+                        <button id="deleteBtn" class="btn-delete">🗑 Delete Text</button>
                     </div>
+                </div>
+
+                <!-- DETECTED TEXT SECTION AT BOTTOM -->
+                <div class="text-blocks-section" id="textBlocksSection" style="display:none;">
+                    <div class="section-title">📝 Detected Text</div>
+                    <div class="text-list" id="textBlocksList"></div>
                 </div>
             </div>
         </div>
@@ -783,9 +765,7 @@
             const DOWNLOAD_URL = "{{ route('download') }}";
 
             const canvas = document.getElementById('editorCanvas');
-            const ctx = canvas.getContext('2d', {
-                willReadFrequently: true
-            });
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
             const loadingOverlay = document.getElementById('loadingOverlay');
             const downloadBtn = document.getElementById('downloadBtn');
@@ -804,7 +784,6 @@
             const colorPicker = document.getElementById('colorPicker');
             const colorDisplay = document.getElementById('colorDisplay');
 
-            const applyBtn = document.getElementById('applyBtn');
             const deleteBtn = document.getElementById('deleteBtn');
             const boldBtn = document.getElementById('boldBtn');
             const italicBtn = document.getElementById('italicBtn');
@@ -813,20 +792,13 @@
             let originalImage = null;
 
             const srcCanvas = document.createElement('canvas');
-            const srcCtx = srcCanvas.getContext('2d', {
-                willReadFrequently: true
-            });
+            const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
 
             const state = {
                 blocks: [],
                 order: [],
                 selectedId: null,
-                drag: {
-                    on: false,
-                    id: null,
-                    offsetX: 0,
-                    offsetY: 0
-                },
+                drag: { on: false, id: null, offsetX: 0, offsetY: 0 },
                 patchCache: new Map(),
             };
 
@@ -906,7 +878,6 @@
             }
 
             let rafDraw = 0;
-
             function requestDraw() {
                 if (rafDraw) return;
                 rafDraw = requestAnimationFrame(() => {
@@ -916,7 +887,6 @@
             }
 
             let rafList = 0;
-
             function requestList() {
                 if (rafList) return;
                 rafList = requestAnimationFrame(() => {
@@ -934,9 +904,7 @@
             }
 
             function colorDist(a, b) {
-                const dr = a.r - b.r,
-                    dg = a.g - b.g,
-                    db = a.b - b.b;
+                const dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
                 return Math.sqrt(dr * dr + dg * dg + db * db);
             }
 
@@ -955,12 +923,7 @@
                 const y = clamp(Math.floor(rect.y - pad), 0, canvas.height - 1);
                 const w = clamp(Math.ceil(rect.width + pad * 2), 1, canvas.width - x);
                 const h = clamp(Math.ceil(rect.height + pad * 2), 1, canvas.height - y);
-                return {
-                    x,
-                    y,
-                    width: w,
-                    height: h
-                };
+                return { x, y, width: w, height: h };
             }
 
             function getBlockById(id) {
@@ -968,18 +931,8 @@
             }
 
             function getVisibleRect(b) {
-                if (b.dirty) return {
-                    x: b.x,
-                    y: b.y,
-                    width: b.width,
-                    height: b.height
-                };
-                return {
-                    x: b.original.x,
-                    y: b.original.y,
-                    width: b.original.width,
-                    height: b.original.height
-                };
+                if (b.dirty) return { x: b.x, y: b.y, width: b.width, height: b.height };
+                return { x: b.original.x, y: b.original.y, width: b.original.width, height: b.original.height };
             }
 
             function bringToFront(id) {
@@ -989,20 +942,12 @@
             }
 
             function estimateBackgroundFromBorder(imgData) {
-                const {
-                    width: w,
-                    height: h,
-                    data
-                } = imgData;
+                const { width: w, height: h, data } = imgData;
                 const samples = [];
                 const step = Math.max(1, Math.floor(Math.min(w, h) / 20));
                 const push = (x, y) => {
                     const i = (y * w + x) * 4;
-                    samples.push({
-                        r: data[i],
-                        g: data[i + 1],
-                        b: data[i + 2]
-                    });
+                    samples.push({ r: data[i], g: data[i + 1], b: data[i + 2] });
                 };
                 for (let x = 0; x < w; x += step) {
                     push(x, 0);
@@ -1013,11 +958,7 @@
                     push(w - 1, y);
                 }
 
-                const mean = {
-                    r: 0,
-                    g: 0,
-                    b: 0
-                };
+                const mean = { r: 0, g: 0, b: 0 };
                 for (const s of samples) {
                     mean.r += s.r;
                     mean.g += s.g;
@@ -1034,98 +975,60 @@
                 }
                 const variance = varSum / samples.length;
 
-                return {
-                    mean,
-                    variance
-                };
+                return { mean, variance };
             }
 
-          // ===== IMPROVED COLOR DETECTION - FINDS ACTUAL TEXT COLOR =====
-function estimateTextColor(block) {
-    const rect = padRect(block.original, 2);
-    const img = srcCtx.getImageData(rect.x, rect.y, rect.width, rect.height);
-    const bg = estimateBackgroundFromBorder(img);
-    
-    const {
-        width: w,
-        height: h,
-        data
-    } = img;
-    
-    // Collect ALL pixels that are significantly different from background
-    const candidates = [];
-    const threshold = Math.max(25, Math.sqrt(bg.variance) * 1.5); // More aggressive threshold
-    
-    for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-            const i = (y * w + x) * 4;
-            const px = {
-                r: data[i],
-                g: data[i + 1],
-                b: data[i + 2]
-            };
-            
-            const dist = colorDist(px, bg.mean);
-            if (dist > threshold) {
-                // Store pixel with its distance from background
-                candidates.push({
-                    color: px,
-                    distance: dist
-                });
+            function estimateTextColor(block) {
+                const rect = padRect(block.original, 2);
+                const img = srcCtx.getImageData(rect.x, rect.y, rect.width, rect.height);
+                const bg = estimateBackgroundFromBorder(img);
+                
+                const { width: w, height: h, data } = img;
+                const candidates = [];
+                const threshold = Math.max(25, Math.sqrt(bg.variance) * 1.5);
+                
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const i = (y * w + x) * 4;
+                        const px = { r: data[i], g: data[i + 1], b: data[i + 2] };
+                        const dist = colorDist(px, bg.mean);
+                        if (dist > threshold) {
+                            candidates.push({ color: px, distance: dist });
+                        }
+                    }
+                }
+                
+                if (candidates.length < 20) {
+                    const bgLum = luminance(bg.mean.r, bg.mean.g, bg.mean.b);
+                    return bgLum > 140 ? '#111111' : '#ffffff';
+                }
+                
+                candidates.sort((a, b) => b.distance - a.distance);
+                const topCandidates = candidates.slice(0, Math.floor(candidates.length * 0.3));
+                const colors = topCandidates.map(c => c.color);
+                const rs = colors.map(p => p.r).sort((a, b) => a - b);
+                const gs = colors.map(p => p.g).sort((a, b) => a - b);
+                const bs = colors.map(p => p.b).sort((a, b) => a - b);
+                const mid = Math.floor(colors.length / 2);
+                
+                return rgbToHex(Math.round(rs[mid]), Math.round(gs[mid]), Math.round(bs[mid]));
             }
-        }
-    }
-    
-    if (candidates.length < 20) {
-        const bgLum = luminance(bg.mean.r, bg.mean.g, bg.mean.b);
-        return bgLum > 140 ? '#111111' : '#ffffff';
-    }
-    
-    // Sort by distance and take top 30% (most distinct colors = actual text)
-    candidates.sort((a, b) => b.distance - a.distance);
-    const topCandidates = candidates.slice(0, Math.floor(candidates.length * 0.3));
-    
-    // Get median color from top candidates (most accurate text color)
-    const colors = topCandidates.map(c => c.color);
-    const rs = colors.map(p => p.r).sort((a, b) => a - b);
-    const gs = colors.map(p => p.g).sort((a, b) => a - b);
-    const bs = colors.map(p => p.b).sort((a, b) => a - b);
-    const mid = Math.floor(colors.length / 2);
-    
-    return rgbToHex(
-        Math.round(rs[mid]), 
-        Math.round(gs[mid]), 
-        Math.round(bs[mid])
-    );
-}
 
-            // ====== FIXED: ONLY DETECT COLOR, NEVER CHANGE FONT SIZE ======
             function ensureOriginalStyleReady(block) {
-                // Only detect color if not already set
-                // NEVER change fontSize - keep the original detected size
                 if (!block.color) {
                     block.color = estimateTextColor(block);
                 }
-                // Removed fontSize fitting - fontSize stays as detected from API
             }
 
             function buildTextMask(imgData, bgMean) {
-                const {
-                    width: w,
-                    height: h,
-                    data
-                } = imgData;
+                const { width: w, height: h, data } = imgData;
                 const mask = new Uint8Array(w * h);
                 const thr = 24;
 
                 for (let y = 0; y < h; y++) {
                     for (let x = 0; x < w; x++) {
                         const i = (y * w + x) * 4;
-                        const px = {
-                            r: data[i],
-                            g: data[i + 1],
-                            b: data[i + 2]
-                        };
+                        const px = { r: data[i], g: data[i + 1], b: data[i + 2] };
                         if (colorDist(px, bgMean) > thr) mask[y * w + x] = 1;
                     }
                 }
@@ -1148,8 +1051,7 @@ function estimateTextColor(block) {
             }
 
             function inpaintDiffusion(imgData, mask, bgMean, iterations = 35) {
-                const w = imgData.width,
-                    h = imgData.height;
+                const w = imgData.width, h = imgData.height;
                 const src = new Uint8ClampedArray(imgData.data);
                 const dst = new Uint8ClampedArray(src.length);
 
@@ -1164,16 +1066,7 @@ function estimateTextColor(block) {
                     }
                 }
 
-                const neighbors = [
-                    [-1, 0],
-                    [1, 0],
-                    [0, -1],
-                    [0, 1],
-                    [-1, -1],
-                    [1, -1],
-                    [-1, 1],
-                    [1, 1]
-                ];
+                const neighbors = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
 
                 for (let it = 0; it < iterations; it++) {
                     dst.set(src);
@@ -1182,13 +1075,9 @@ function estimateTextColor(block) {
                             const idx = y * w + x;
                             if (!mask[idx]) continue;
 
-                            let sr = 0,
-                                sg = 0,
-                                sb = 0,
-                                c = 0;
+                            let sr = 0, sg = 0, sb = 0, c = 0;
                             for (const [dx, dy] of neighbors) {
-                                const nx = x + dx,
-                                    ny = y + dy;
+                                const nx = x + dx, ny = y + dy;
                                 const nidx = ny * w + nx;
                                 if (mask[nidx]) continue;
                                 const ni = nidx * 4;
@@ -1225,17 +1114,9 @@ function estimateTextColor(block) {
                 const pc = document.createElement('canvas');
                 pc.width = rect.width;
                 pc.height = rect.height;
-                pc.getContext('2d', {
-                    willReadFrequently: true
-                }).putImageData(cleaned, 0, 0);
+                pc.getContext('2d', { willReadFrequently: true }).putImageData(cleaned, 0, 0);
 
-                const entry = {
-                    x: rect.x,
-                    y: rect.y,
-                    w: rect.width,
-                    h: rect.height,
-                    canvas: pc
-                };
+                const entry = { x: rect.x, y: rect.y, w: rect.width, h: rect.height, canvas: pc };
                 state.patchCache.set(block.id, entry);
                 return entry;
             }
@@ -1315,11 +1196,15 @@ function estimateTextColor(block) {
                 ctx.restore();
             }
 
+            // ====== CRITICAL FIX: PRESERVE fontSize - NEVER CHANGE IT ======
             function recalcBlockBox(b) {
+                // Store the original fontSize to ensure it NEVER changes
+                const preservedFontSize = b.fontSize;
+                
                 ctx.save();
                 const weight = b.bold ? '700' : '400';
                 const style = b.italic ? 'italic' : 'normal';
-                ctx.font = `${style} ${weight} ${b.fontSize}px ${b.fontFamily}`;
+                ctx.font = `${style} ${weight} ${preservedFontSize}px ${b.fontFamily}`;
 
                 const lines = String(b.text || '').split('\n');
                 let maxW = 0;
@@ -1329,10 +1214,15 @@ function estimateTextColor(block) {
                 }
 
                 const pad = 6;
-                const lineHeight = Math.max(1, b.fontSize * 1.2);
+                const lineHeight = Math.max(1, preservedFontSize * 1.2);
 
+                // Only update width and height - NEVER fontSize
                 b.width = Math.max(10, Math.ceil(maxW + pad));
                 b.height = Math.max(10, Math.ceil(lines.length * lineHeight));
+                
+                // CRITICAL: Restore fontSize to ensure it never changed
+                b.fontSize = preservedFontSize;
+                
                 ctx.restore();
             }
 
@@ -1446,11 +1336,17 @@ function estimateTextColor(block) {
                 }
 
                 if (!b.dirty) {
+                    // CRITICAL: Preserve fontSize when marking as dirty
+                    const preservedFontSize = b.fontSize;
+                    
                     b.dirty = true;
                     b.x = b.x ?? b.original.x;
                     b.y = b.y ?? b.original.y;
                     b.width = b.width ?? b.original.width;
                     b.height = b.height ?? b.original.height;
+                    
+                    // Restore fontSize before recalc
+                    b.fontSize = preservedFontSize;
                     recalcBlockBox(b);
                 }
 
@@ -1464,6 +1360,7 @@ function estimateTextColor(block) {
                 editSession.id = null;
             }
 
+            // REAL-TIME UPDATES
             textInput.addEventListener('input', () => {
                 const b = beginEditSessionForSelected();
                 if (!b) return;
@@ -1473,6 +1370,7 @@ function estimateTextColor(block) {
                 requestDraw();
             });
 
+            // ====== ONLY PLACE WHERE fontSize CAN CHANGE ======
             sizeSlider.addEventListener('input', () => {
                 sizeDisplay.textContent = sizeSlider.value;
                 const b = beginEditSessionForSelected();
@@ -1499,11 +1397,13 @@ function estimateTextColor(block) {
 
                     const b = beginEditSessionForSelected();
                     if (!b) return;
-                    b.fontFamily = item.dataset.font;
                     
-                    // ====== FIXED: Don't refit fontSize on font change ======
+                    // CRITICAL: Preserve fontSize when changing font
+                    const preservedFontSize = b.fontSize;
+                    b.fontFamily = item.dataset.font;
+                    b.fontSize = preservedFontSize;
+                    
                     recalcBlockBox(b);
-
                     requestList();
                     requestDraw();
                 };
@@ -1515,11 +1415,15 @@ function estimateTextColor(block) {
                     const b = beginEditSessionForSelected();
                     if (!b) return;
 
+                    // CRITICAL: Preserve fontSize when changing style
+                    const preservedFontSize = b.fontSize;
+                    
                     b.bold = boldBtn.classList.contains('active');
                     b.italic = italicBtn.classList.contains('active');
                     b.underline = underlineBtn.classList.contains('active');
+                    
+                    b.fontSize = preservedFontSize;
                     recalcBlockBox(b);
-
                     requestList();
                     requestDraw();
                 };
@@ -1533,43 +1437,10 @@ function estimateTextColor(block) {
                     const b = beginEditSessionForSelected();
                     if (!b) return;
                     b.align = btn.dataset.align || 'left';
-
                     requestList();
                     requestDraw();
                 };
             });
-
-            applyBtn.onclick = () => {
-                if (!state.selectedId) return;
-                const b = getBlockById(state.selectedId);
-                if (!b || b.deleted) return;
-
-                if (!editSession.active || editSession.id !== b.id) pushHistory();
-
-                const activeFont = document.querySelector('.font-item.active');
-                const activeAlign = document.querySelector('.align-btn.active');
-
-                ensureOriginalStyleReady(b);
-                b.text = textInput.value;
-                b.fontFamily = activeFont ? activeFont.dataset.font : b.fontFamily;
-                b.fontSize = parseInt(sizeSlider.value, 10) || b.fontSize;
-                b.color = colorPicker.value || b.color;
-
-                b.bold = boldBtn.classList.contains('active');
-                b.italic = italicBtn.classList.contains('active');
-                b.underline = underlineBtn.classList.contains('active');
-                b.align = activeAlign ? activeAlign.dataset.align : (b.align || 'left');
-
-                b.dirty = true;
-                bringToFront(b.id);
-                recalcBlockBox(b);
-
-                endEditSession();
-                requestList();
-                requestDraw();
-                updateUndoRedoButtons();
-                showHint('✓ Applied');
-            };
 
             function deleteBlock(id) {
                 const b = getBlockById(id);
@@ -1637,10 +1508,7 @@ function estimateTextColor(block) {
             }
 
             canvas.addEventListener('mousedown', (e) => {
-                const {
-                    x,
-                    y
-                } = getCanvasXY(e);
+                const { x, y } = getCanvasXY(e);
                 const hit = hitTest(x, y);
 
                 if (!hit) {
@@ -1664,10 +1532,7 @@ function estimateTextColor(block) {
             canvas.addEventListener('mousemove', (e) => {
                 if (!pendingDrag) return;
 
-                const {
-                    x,
-                    y
-                } = getCanvasXY(e);
+                const { x, y } = getCanvasXY(e);
                 const dx = Math.abs(x - pendingDrag.startX);
                 const dy = Math.abs(y - pendingDrag.startY);
 
@@ -1848,32 +1713,20 @@ function estimateTextColor(block) {
                         const y = Number(b.y ?? 0);
                         const w = Math.max(1, Number(b.width ?? 50));
                         const h = Math.max(1, Number(b.height ?? 20));
-                        const guessedSize = b.fontSize ? Number(b.fontSize) : Math.max(10, Math.round(h *
-                            0.80));
+                        const guessedSize = b.fontSize ? Number(b.fontSize) : Math.max(10, Math.round(h * 0.80));
 
                         return {
                             id,
                             text: String(b.text ?? ''),
-                            x,
-                            y,
-                            width: w,
-                            height: h,
-                            original: {
-                                x,
-                                y,
-                                width: w,
-                                height: h
-                            },
-
+                            x, y, width: w, height: h,
+                            original: { x, y, width: w, height: h },
                             fontFamily: String(b.fontFamily ?? 'Arial'),
                             fontSize: guessedSize,
                             color: b.color ? String(b.color) : null,
-
                             bold: !!b.bold,
                             italic: !!b.italic,
                             underline: !!b.underline,
                             align: String(b.align ?? 'left'),
-
                             dirty: false,
                             deleted: false,
                         };
@@ -1889,7 +1742,7 @@ function estimateTextColor(block) {
                         textBlocksSection.style.display = 'block';
                         renderTextList();
                         pushHistory();
-                        showHint('✨ Select text to see original color & size');
+                        showHint('✨ Text detected - Click to edit');
                     } else {
                         alert('No text detected in image.');
                     }
